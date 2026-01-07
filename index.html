@@ -1,57 +1,161 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitRunner</title>
+<meta charset="UTF-8">
+<title>OSINT Lookup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
+*{box-sizing:border-box;font-family:Segoe UI,Roboto}
 body{
-  font-family: Arial;
-  padding: 16px;
-  background: #f5f5f5;
+    margin:0;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:#fff;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
 }
-h2{margin-bottom:10px}
+.container{
+    width:100%;
+    max-width:420px;
+    background:#111;
+    border-radius:14px;
+    padding:25px;
+    box-shadow:0 20px 50px rgba(0,0,0,.6);
+}
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    font-size:22px;
+    letter-spacing:1px;
+}
+input{
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border-radius:8px;
+    border:1px solid #333;
+    outline:none;
+    background:#000;
+    color:#0f0;
+}
 button{
-  width:100%;
-  padding:14px;
-  margin:10px 0;
-  border:none;
-  border-radius:8px;
-  font-size:16px;
+    margin-top:15px;
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border-radius:8px;
+    border:2px solid #0f0;
+    background:transparent;
+    color:#0f0;
+    cursor:pointer;
+    transition:.3s;
 }
-.run{background:#4CAF50;color:#fff}
-.api{background:#2196F3;color:#fff}
-#log{
-  background:#111;
-  color:#0f0;
-  padding:10px;
-  margin-top:12px;
-  white-space:pre-wrap;
-  border-radius:6px;
+button:hover{
+    background:#0f0;
+    color:#000;
+    transform:scale(1.05);
+}
+button:active{
+    transform:scale(.95);
+}
+.status{
+    margin-top:15px;
+    text-align:center;
+    font-size:14px;
+}
+.result{
+    margin-top:20px;
+}
+.card{
+    background:#000;
+    border:1px solid #0f0;
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:10px;
+    animation:fade .4s ease;
+}
+.card div{
+    font-size:14px;
+    margin:4px 0;
+}
+@keyframes fade{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+}
+.footer{
+    margin-top:15px;
+    text-align:center;
+    font-size:11px;
+    color:#777;
 }
 </style>
 </head>
 
 <body>
+<div class="container">
+    <h1>📡 OSINT PHONE LOOKUP</h1>
 
-<h2>🚀 One-Click Git Features</h2>
+    <input id="number" placeholder="Enter mobile number">
 
-<button class="run" onclick="run('bot')">Run Telegram Bot</button>
-<button class="api" onclick="run('api')">Run API Demo</button>
+    <button onclick="lookup()">SEARCH</button>
 
-<div id="log">Status: Idle</div>
+    <div class="status" id="status">Status: Idle</div>
+
+    <div class="result" id="result"></div>
+
+    <div class="footer">Educational / Demo Use Only</div>
+</div>
 
 <script>
-async function run(type){
-  document.getElementById("log").innerText =
-    "Starting feature: " + type + "...";
+async function lookup(){
+    const num = document.getElementById("number").value.trim();
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
 
-  setTimeout(()=>{
-    document.getElementById("log").innerText =
-      "✅ Feature '"+type+"' started successfully";
-  },1500);
+    result.innerHTML = "";
+
+    if(!/^[0-9]{8,13}$/.test(num)){
+        status.innerText = "❌ Enter valid number";
+        status.style.color="red";
+        return;
+    }
+
+    status.innerText = "⏳ Fetching data...";
+    status.style.color="#0f0";
+
+    try{
+        const url = "https://anishexploits.site/app/?num=" + num;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if(!data.success){
+            status.innerText = "❌ No data found";
+            return;
+        }
+
+        status.innerText = "✅ Result Found";
+
+        data.result.forEach(r=>{
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `
+                <div><b>Name:</b> ${r.name || "-"}</div>
+                <div><b>Father:</b> ${r.father_name || "-"}</div>
+                <div><b>Mobile:</b> ${r.mobile || "-"}</div>
+                <div><b>Alt Mobile:</b> ${r.alt_mobile || "-"}</div>
+                <div><b>Circle:</b> ${r.circle || "-"}</div>
+                <div><b>Address:</b> ${r.address || "-"}</div>
+            `;
+            result.appendChild(card);
+        });
+
+    }catch(e){
+        status.innerText = "🚫 API Error / CORS issue";
+        status.style.color="orange";
+    }
 }
 </script>
-
 </body>
 </html>
